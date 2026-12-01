@@ -36,7 +36,8 @@ def main() -> None:
     with open(path, "rb") as f:
         back = f.read()
     assert back == data, "written bytes differ from the line"
-    assert os.stat(path).st_mode & 0o777 == 0o644, "permissions are not 0644"
+    assert not back.endswith(b"\n"), "output must have no trailing newline"
+    assert stat.S_IMODE(os.stat(path).st_mode) == 0o644, "permissions are not 0644"
     assert "\n" not in back.decode("utf-8"), "output must be a single line"
 
     print(f"Wrote {path}: {len(LINE)} chars, 1 line, no trailing newline")
